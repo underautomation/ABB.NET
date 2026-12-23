@@ -50,11 +50,23 @@ partial class ConnectControl
         btnScan = new Button();
         lblScanResult = new Label();
         cbDiscovered = new ComboBox();
+        chkEgm = new CheckBox();
+        lblEgmPort = new Label();
+        panel3 = new Panel();
+        lblEgmPortHint = new Label();
+        udEgmPort = new NumericUpDown();
+        lblEgmSessionTimeout = new Label();
+        udEgmSessionTimeout = new NumericUpDown();
+        lblEgmIdleBehavior = new Label();
+        cbEgmIdleBehavior = new ComboBox();
         addressTooltip = new ToolTip(components);
         tableLayoutPanel1.SuspendLayout();
         panel2.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)udRws2Port).BeginInit();
         panel1.SuspendLayout();
+        panel3.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)udEgmPort).BeginInit();
+        ((System.ComponentModel.ISupportInitialize)udEgmSessionTimeout).BeginInit();
         SuspendLayout();
         // 
         // tableLayoutPanel1
@@ -66,9 +78,9 @@ partial class ConnectControl
         tableLayoutPanel1.Controls.Add(label4, 2, 4);
         tableLayoutPanel1.Controls.Add(panel2, 1, 5);
         tableLayoutPanel1.Controls.Add(chkRws, 1, 1);
-        tableLayoutPanel1.Controls.Add(lblConnected, 1, 9);
-        tableLayoutPanel1.Controls.Add(panel1, 1, 8);
-        tableLayoutPanel1.Controls.Add(lblLicense, 2, 8);
+        tableLayoutPanel1.Controls.Add(lblConnected, 1, 13);
+        tableLayoutPanel1.Controls.Add(panel1, 1, 12);
+        tableLayoutPanel1.Controls.Add(lblLicense, 2, 12);
         tableLayoutPanel1.Controls.Add(chkRws2Https, 1, 6);
         tableLayoutPanel1.Controls.Add(txtRws2Password, 1, 4);
         tableLayoutPanel1.Controls.Add(txtRws2User, 1, 3);
@@ -80,11 +92,22 @@ partial class ConnectControl
         tableLayoutPanel1.Controls.Add(btnScan, 0, 0);
         tableLayoutPanel1.Controls.Add(lblScanResult, 2, 0);
         tableLayoutPanel1.Controls.Add(cbDiscovered, 1, 0);
+        tableLayoutPanel1.Controls.Add(chkEgm, 1, 7);
+        tableLayoutPanel1.Controls.Add(lblEgmPort, 0, 8);
+        tableLayoutPanel1.Controls.Add(panel3, 1, 8);
+        tableLayoutPanel1.Controls.Add(lblEgmSessionTimeout, 0, 9);
+        tableLayoutPanel1.Controls.Add(udEgmSessionTimeout, 1, 9);
+        tableLayoutPanel1.Controls.Add(lblEgmIdleBehavior, 0, 10);
+        tableLayoutPanel1.Controls.Add(cbEgmIdleBehavior, 1, 10);
         tableLayoutPanel1.Location = new Point(21, 32);
         tableLayoutPanel1.Margin = new Padding(4, 3, 4, 3);
         tableLayoutPanel1.Name = "tableLayoutPanel1";
-        tableLayoutPanel1.RowCount = 11;
+        tableLayoutPanel1.RowCount = 15;
         tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
+        tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
+        tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
+        tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
+        tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
         tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
         tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
         tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
@@ -156,7 +179,7 @@ partial class ConnectControl
         // lblConnected
         // 
         lblConnected.Dock = DockStyle.Fill;
-        lblConnected.Location = new Point(209, 265);
+        lblConnected.Location = new Point(209, 381);
         lblConnected.Margin = new Padding(4, 0, 4, 0);
         lblConnected.Name = "lblConnected";
         lblConnected.Size = new Size(242, 29);
@@ -169,7 +192,7 @@ partial class ConnectControl
         panel1.Controls.Add(btnConnect);
         panel1.Controls.Add(btnDisconnect);
         panel1.Dock = DockStyle.Fill;
-        panel1.Location = new Point(209, 228);
+        panel1.Location = new Point(209, 344);
         panel1.Margin = new Padding(4, 3, 4, 3);
         panel1.Name = "panel1";
         panel1.Size = new Size(242, 34);
@@ -203,7 +226,7 @@ partial class ConnectControl
         // 
         lblLicense.Anchor = AnchorStyles.Left;
         lblLicense.AutoSize = true;
-        lblLicense.Location = new Point(455, 237);
+        lblLicense.Location = new Point(455, 353);
         lblLicense.Margin = new Padding(0);
         lblLicense.Name = "lblLicense";
         lblLicense.Size = new Size(13, 15);
@@ -322,6 +345,101 @@ partial class ConnectControl
         cbDiscovered.Text = "127.0.0.1";
         cbDiscovered.SelectedIndexChanged += cbDiscovered_SelectedIndexChanged;
         // 
+        // chkEgm
+        // 
+        chkEgm.Anchor = AnchorStyles.Left;
+        chkEgm.AutoSize = true;
+        chkEgm.Location = new Point(208, 213);
+        chkEgm.Name = "chkEgm";
+        chkEgm.Size = new Size(88, 19);
+        chkEgm.TabIndex = 30;
+        chkEgm.Text = "Enable EGM";
+        chkEgm.UseVisualStyleBackColor = true;
+        // 
+        // lblEgmPort
+        // 
+        lblEgmPort.Anchor = AnchorStyles.Right;
+        lblEgmPort.AutoSize = true;
+        lblEgmPort.Location = new Point(114, 244);
+        lblEgmPort.Name = "lblEgmPort";
+        lblEgmPort.Size = new Size(88, 15);
+        lblEgmPort.TabIndex = 31;
+        lblEgmPort.Text = "Local UDP port:";
+        // 
+        // panel3
+        // 
+        tableLayoutPanel1.SetColumnSpan(panel3, 2);
+        panel3.Controls.Add(lblEgmPortHint);
+        panel3.Controls.Add(udEgmPort);
+        panel3.Dock = DockStyle.Fill;
+        panel3.Location = new Point(208, 240);
+        panel3.Name = "panel3";
+        panel3.Size = new Size(417, 23);
+        panel3.TabIndex = 32;
+        // 
+        // lblEgmPortHint
+        // 
+        lblEgmPortHint.Dock = DockStyle.Fill;
+        lblEgmPortHint.Location = new Point(80, 0);
+        lblEgmPortHint.Name = "lblEgmPortHint";
+        lblEgmPortHint.Size = new Size(337, 23);
+        lblEgmPortHint.TabIndex = 1;
+        lblEgmPortHint.Text = "(port of the UDP device configured on the controller)";
+        lblEgmPortHint.TextAlign = ContentAlignment.MiddleLeft;
+        // 
+        // udEgmPort
+        // 
+        udEgmPort.Dock = DockStyle.Left;
+        udEgmPort.Location = new Point(0, 0);
+        udEgmPort.Maximum = new decimal(new int[] { 65535, 0, 0, 0 });
+        udEgmPort.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+        udEgmPort.Name = "udEgmPort";
+        udEgmPort.Size = new Size(80, 23);
+        udEgmPort.TabIndex = 0;
+        udEgmPort.Value = new decimal(new int[] { 6510, 0, 0, 0 });
+        // 
+        // lblEgmSessionTimeout
+        // 
+        lblEgmSessionTimeout.Anchor = AnchorStyles.Right;
+        lblEgmSessionTimeout.AutoSize = true;
+        lblEgmSessionTimeout.Location = new Point(83, 273);
+        lblEgmSessionTimeout.Name = "lblEgmSessionTimeout";
+        lblEgmSessionTimeout.Size = new Size(119, 15);
+        lblEgmSessionTimeout.TabIndex = 33;
+        lblEgmSessionTimeout.Text = "Session timeout (ms):";
+        // 
+        // udEgmSessionTimeout
+        // 
+        udEgmSessionTimeout.Anchor = AnchorStyles.Left;
+        udEgmSessionTimeout.Increment = new decimal(new int[] { 10, 0, 0, 0 });
+        udEgmSessionTimeout.Location = new Point(208, 269);
+        udEgmSessionTimeout.Maximum = new decimal(new int[] { 60000, 0, 0, 0 });
+        udEgmSessionTimeout.Minimum = new decimal(new int[] { 12, 0, 0, 0 });
+        udEgmSessionTimeout.Name = "udEgmSessionTimeout";
+        udEgmSessionTimeout.Size = new Size(80, 23);
+        udEgmSessionTimeout.TabIndex = 34;
+        udEgmSessionTimeout.Value = new decimal(new int[] { 200, 0, 0, 0 });
+        // 
+        // lblEgmIdleBehavior
+        // 
+        lblEgmIdleBehavior.Anchor = AnchorStyles.Right;
+        lblEgmIdleBehavior.AutoSize = true;
+        lblEgmIdleBehavior.Location = new Point(98, 302);
+        lblEgmIdleBehavior.Name = "lblEgmIdleBehavior";
+        lblEgmIdleBehavior.Size = new Size(104, 15);
+        lblEgmIdleBehavior.TabIndex = 35;
+        lblEgmIdleBehavior.Text = "Answer when idle:";
+        // 
+        // cbEgmIdleBehavior
+        // 
+        cbEgmIdleBehavior.Anchor = AnchorStyles.Left;
+        cbEgmIdleBehavior.DropDownStyle = ComboBoxStyle.DropDownList;
+        cbEgmIdleBehavior.FormattingEnabled = true;
+        cbEgmIdleBehavior.Location = new Point(208, 298);
+        cbEgmIdleBehavior.Name = "cbEgmIdleBehavior";
+        cbEgmIdleBehavior.Size = new Size(140, 23);
+        cbEgmIdleBehavior.TabIndex = 36;
+        // 
         // addressTooltip
         // 
         addressTooltip.AutomaticDelay = 0;
@@ -343,6 +461,9 @@ partial class ConnectControl
         panel2.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)udRws2Port).EndInit();
         panel1.ResumeLayout(false);
+        panel3.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)udEgmPort).EndInit();
+        ((System.ComponentModel.ISupportInitialize)udEgmSessionTimeout).EndInit();
         ResumeLayout(false);
     }
 
@@ -371,4 +492,13 @@ partial class ConnectControl
     private Button btnScan;
     private ComboBox cbDiscovered;
     private Label lblScanResult;
+    private CheckBox chkEgm;
+    private Label lblEgmPort;
+    private Panel panel3;
+    private Label lblEgmPortHint;
+    private NumericUpDown udEgmPort;
+    private Label lblEgmSessionTimeout;
+    private NumericUpDown udEgmSessionTimeout;
+    private Label lblEgmIdleBehavior;
+    private ComboBox cbEgmIdleBehavior;
 }

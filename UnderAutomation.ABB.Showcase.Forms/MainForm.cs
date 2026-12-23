@@ -35,6 +35,7 @@ public partial class MainForm : Form
         AddNode(new RwsPanelControl(_robot));
         AddNode(new RwsMastershipControl(_robot));
         AddNode(new RwsELogControl(_robot));
+        AddNode(new EgmControl(_robot));
         AddNode(new ContactControl());
         AddNode(new LicenseControl());
 
@@ -196,11 +197,16 @@ I have this exception that prevents me from using the full capabilities of the S
 
     private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
     {
+        mainPanel.Controls.OfType<IUserControl>().FirstOrDefault()?.OnClose();
+
         try
         {
             _robot.Disconnect();
         }
         catch { }
+
+        // The form only disposes the page on display. The other pages may hold a connection too.
+        foreach (TreeNode node in leftTreeView.Nodes) (node.Tag as Control)?.Dispose();
     }
 
     internal void OpenUrl(string url)

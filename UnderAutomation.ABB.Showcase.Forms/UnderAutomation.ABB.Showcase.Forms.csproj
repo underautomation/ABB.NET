@@ -63,6 +63,9 @@
     <Compile Update="Components\RwsControllerControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
+    <Compile Update="Components\EgmControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Update="Components\TPEditorControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -78,6 +81,7 @@
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Rapid\*.mod" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

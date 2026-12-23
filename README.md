@@ -14,6 +14,9 @@
 Use it to read and write RAPID variables, control I/O, read positions, jog the robot, manage programs,
 files and backups, and follow the state of the controller, from a normal .NET application.
 
+The SDK also contains a client for **Externally Guided Motion (EGM)**: the application reads the position
+of the robot up to 250 times per second and guides the robot in real time.
+
 - Product page: [underautomation.com/abb](https://underautomation.com/abb)
 - Documentation: [underautomation.com/abb/documentation](https://underautomation.com/abb/documentation)
 - Also available for Python: [ABB.py](https://github.com/underautomation/ABB.py)
@@ -27,6 +30,12 @@ files and backups, and follow the state of the controller, from a normal .NET ap
   a signal. Browse and configure I/O devices and networks.
 - **Position and kinematics:** read the current `robtarget` and `jointtarget`, convert between Cartesian
   pose and joint values, jog the robot, set a position target.
+- **Real-time motion (EGM):** read the position of the robot at each cycle of the controller, every 4 ms by
+  default. Send joint or pose targets that the robot follows, correct a programmed path with the values of
+  a sensor, exchange values with the RAPID program.
+- **Planned trajectories (EGM):** compute joint moves, lines, circles, splines and shapes with limits of
+  speed, acceleration and jerk. Play them in a queue with an override, a pause and a smooth stop, or follow
+  a target that changes at any time.
 - **Controller and state:** read the identity and the options, follow the operation mode, the controller
   state and the speed ratio, set the clock, the language and the network.
 - **Backup and restore:** create a full backup, check it, and restore it.
@@ -42,7 +51,9 @@ files and backups, and follow the state of the controller, from a normal .NET ap
 - **Sync and async:** every service method has a synchronous version and, from .NET Framework 4.5 on,
   an `...Async` version that takes a `CancellationToken`.
 
-No ABB option is required on the controller. Robot Web Services is part of a standard system.
+Robot Web Services is part of a standard system: no ABB option is required on the controller for it. Only EGM
+needs more: the RobotWare option Externally Guided Motion (689-1 on RobotWare 6, 3124-1 on RobotWare 7) and a
+RAPID program that runs the EGM instructions.
 
 ## Example application
 
@@ -66,6 +77,10 @@ A Windows Forms application shows every feature of the SDK. Its source code is i
 **Position and kinematics**
 
 ![Motion system demo](https://underautomation.com/abb/WinformsScreenshots/RwsMotionSystem.jpg)
+
+**Externally Guided Motion (EGM)**
+
+![EGM demo](https://underautomation.com/abb/WinformsScreenshots/Egm.jpg)
 
 ## Installation
 
@@ -120,8 +135,9 @@ robot.Connect(parameters);
 
 ## Features
 
-Everything is reached through `robot.Rws`, grouped by service:
+The services of the controller are reached through `robot.Rws`:
 `Controller`, `Io`, `Rapid`, `MotionSystem`, `Panel`, `System`, `File`, `Elog`, `Mastership`.
+The real-time motion is reached through `robot.Egm`.
 
 ### RAPID variables and programs
 
@@ -181,6 +197,57 @@ JointTarget joints = robot.Rws.MotionSystem.GetJointsFromCartesian("ROB_1", pose
 robot.Rws.MotionSystem.SetJoggingMechanicalUnit("ROB_1");
 robot.Rws.MotionSystem.Jog(new RobotJoints { Axis1 = 5 }, changeCount: 0);
 ```
+
+### Externally Guided Motion (EGM)
+
+With EGM the controller sends the first message, when its RAPID program reaches an EGM instruction. The
+application opens a UDP port and waits. The controller needs three things:
+
+- the RobotWare option Externally Guided Motion;
+- a UDP Unicast device in the system parameters (topic Communication), with the address of the PC and the
+  port of the application, 6510 by default;
+- a RAPID program that runs `EGMRunJoint`, `EGMRunPose`, `EGMMoveL` or `EGMStreamStart`. One module per use
+  case is in the folder [`Resources/Rapid`](UnderAutomation.ABB.Showcase.Forms/Resources/Rapid) of the example
+  application.
+
+This example uses `EgmJointGuidance.mod`. It turns axis 1 by 5 degrees and back, at 10 degrees/s at most.
+Make the first test in manual mode at reduced speed, with free space around the robot.
+
+```csharp
+using UnderAutomation.ABB.Egm;
+using UnderAutomation.ABB.Motion;
+using UnderAutomation.Robotics.Motion;
+
+// EgmClient works alone. With AbbController, set parameters.Egm.Enable to true and use robot.Egm.
+using (var egm = new EgmClient())
+{
+    egm.Connect("192.168.125.1");
+
+    // Start the RAPID program now. The state is Guiding when the robot follows the PC.
+    if (!egm.WaitForGuidance(30000)) throw new TimeoutException("The controller does not run EGM.");
+    Console.WriteLine($"Position: {egm.LastFeedback.Joints.RobotAxes}");
+
+    // Highest speed 10 deg/s, acceleration 50 deg/s2, jerk 250 deg/s3. The speed must stay below
+    // \MaxSpeedDeviation of the RAPID program.
+    egm.JointLimits = AbbMotion.CreateJointLimits(10, 50, 250);
+
+    var start = AbbMotion.ToJointValues(egm.QueueEndJoints);
+    var target = AbbMotion.ToJointValues(egm.QueueEndJoints);
+    target.Values[0] += 5;
+
+    Trajectory trajectory = new MotionPlanner(egm.JointLimits, null)
+        .CreateJointPath(start)
+        .MoveJoint(target, 100, AbbMotion.Fine())
+        .MoveJoint(start, 100, AbbMotion.Fine())
+        .Build();
+
+    int motionId = egm.Enqueue(trajectory);
+    egm.WaitForMotion(motionId, 20000);
+}
+```
+
+`SetJointTarget` and `SetPoseTarget` give a target directly, without the planner. The event
+`SetpointRequested` asks the application for one position at each cycle.
 
 ### Discover controllers
 

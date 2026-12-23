@@ -1,5 +1,7 @@
 ﻿using UnderAutomation.ABB;
 using UnderAutomation.ABB.Discovery;
+using UnderAutomation.ABB.Egm;
+using UnderAutomation.ABB.Egm.Data;
 using UnderAutomation.ABB.License;
 using UnderAutomation.ABB.Rws;
 using System.Linq;
@@ -33,6 +35,15 @@ public partial class ConnectControl : UserControl, IUserControl
         udRws2Port.Value = rws.Port;
         chkRws2Https.Checked = rws.UseHttps;
         cbVersion.SelectedItem = rws.Version;
+
+        cbEgmIdleBehavior.Items.AddRange(Enum.GetValues(typeof(EgmIdleBehavior)).OfType<object>().ToArray());
+
+        // EGM parameters
+        var egm = parameters.Egm ?? new EgmConnectParameters();
+        chkEgm.Checked = egm.Enable;
+        udEgmPort.Value = egm.Port;
+        udEgmSessionTimeout.Value = egm.SessionTimeoutMs;
+        cbEgmIdleBehavior.SelectedItem = egm.IdleBehavior;
     }
 
 
@@ -82,6 +93,15 @@ public partial class ConnectControl : UserControl, IUserControl
             Version = (RwsVersion)cbVersion.SelectedItem
         };
 
+        // EGM parameters
+        parameters.Egm = new EgmConnectParameters
+        {
+            Enable = chkEgm.Checked,
+            Port = (int)udEgmPort.Value,
+            SessionTimeoutMs = (int)udEgmSessionTimeout.Value,
+            IdleBehavior = (EgmIdleBehavior)(cbEgmIdleBehavior.SelectedItem ?? EgmIdleBehavior.Hold)
+        };
+
         // Store information
         Config.Current.ConnectParameters = parameters;
         Config.Save();
@@ -95,6 +115,11 @@ public partial class ConnectControl : UserControl, IUserControl
         {
             MessageBox.Show("Your licence is invalid. Please obtain a Trial Licence or enter the licence key you receive after purchasing the SDK", "License error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             MainForm.Instance.SelectNode<LicenseControl>();
+        }
+        catch (EgmException ex)
+        {
+            // The UDP port is in use, by another application or by the EGM page
+            MessageBox.Show(ex.Message, "EGM connection error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
